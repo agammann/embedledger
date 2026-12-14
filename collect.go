@@ -158,7 +158,7 @@ func collect(ctx context.Context, opt options) (manifest, error) {
 		return m, err
 	}
 	m.GoVersion = strings.TrimSpace(string(data))
-	args := []string{"list", "-mod=readonly", "-json", "-tags=" + strings.Join(tags, ",")}
+	args := []string{"list", "-buildvcs=false", "-mod=readonly", "-json", "-tags=" + strings.Join(tags, ",")}
 	if opt.Tests {
 		args = append(args, "-test")
 	}

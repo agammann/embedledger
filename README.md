@@ -91,6 +91,19 @@ cd embedledger
 embedledger check --goos linux --goarch amd64
 ```
 
+For a **source ZIP**, extract it into its own directory and open the folder
+containing `go.mod` and `embedledger.json`. With Go 1.27 installed, run:
+
+```sh
+go build -buildvcs=false -o dist/embedledger .
+./dist/embedledger check --goos linux --goarch amd64
+```
+
+Use the same local executable for the checks below. The flag avoids Git status
+errors if the archive is inside an incomplete checkout. For a normal Git checkout,
+use `go build -o dist/embedledger .` to keep revision information in the binary.
+The asset scan itself does not require Git metadata.
+
 Expected output:
 
 ```text

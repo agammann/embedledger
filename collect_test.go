@@ -291,3 +291,18 @@ func TestRootRejectsEscapingSymlink(t *testing.T) {
 		t.Fatal("escaped module root")
 	}
 }
+
+func TestScanWithoutUsableGitMetadata(t *testing.T) {
+	dir, opt := fixture(t, "assets")
+	writeFixture(t, dir, "assets.go", "package main\nimport \"embed\"\n//go:embed assets\nvar Assets embed.FS\nfunc main() {}\n")
+	if err := os.Mkdir(filepath.Join(dir, ".git"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	m, err := collect(context.Background(), opt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.TotalBytes != 9 {
+		t.Fatalf("got %d bytes, want 9", m.TotalBytes)
+	}
+}
