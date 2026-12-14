@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Scan embedded assets without requiring usable Git metadata, including in source archives extracted inside incomplete checkouts.
+
 ## 1.0.1
 
 - Put native ZIP startup commands directly in the installation guide, including the bundled example's module directory and explicit executable paths for macOS, Linux and Windows PowerShell.
