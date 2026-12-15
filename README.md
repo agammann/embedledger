@@ -92,14 +92,15 @@ embedledger check --goos linux --goarch amd64
 ```
 
 For a **source ZIP**, extract it into its own directory and open the folder
-containing `go.mod` and `embedledger.json`. With Go 1.27 installed, run:
+containing `go.mod` and `embedledger.json`. Check for Go 1.27 or newer before building.
 
 ```sh
+go version
 go build -buildvcs=false -o dist/embedledger .
 ./dist/embedledger check --goos linux --goarch amd64
 ```
 
-Expected output:
+The final command should print the following.
 
 ```text
 Embedded assets match the baseline (112 bytes).
