@@ -99,16 +99,16 @@ go build -buildvcs=false -o dist/embedledger .
 ./dist/embedledger check --goos linux --goarch amd64
 ```
 
-Use the same local executable for the checks below. The flag avoids Git status
-errors if the archive is inside an incomplete checkout. For a normal Git checkout,
-use `go build -o dist/embedledger .` to keep revision information in the binary.
-The asset scan itself does not require Git metadata.
-
 Expected output:
 
 ```text
 Embedded assets match the baseline (112 bytes).
 ```
+
+Use the same local executable for the checks below. The flag avoids Git status
+errors if the archive is inside an incomplete checkout. For a normal Git checkout,
+use `go build -o dist/embedledger .` to keep revision information in the binary.
+The asset scan itself does not require Git metadata.
 
 Create `examples/site/assets/note.txt` with a text editor and save the text `hello` without a trailing newline. Run the check again. It exits with `1` and prints:
 
