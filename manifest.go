@@ -186,13 +186,23 @@ func printDiff(out io.Writer, d difference) error {
 		fmt.Fprintf(&b, "Embedded assets match the baseline (%d bytes).\n", d.AfterBytes)
 	} else {
 		for _, a := range d.Added {
-			fmt.Fprintf(&b, "ADDED    %s %q (%d bytes)\n", a.Kind, a.Path, a.Bytes)
+			fmt.Fprintf(&b, "ADDED    %s %q (package %q, %d bytes)\n", a.Kind, a.Path, a.Package, a.Bytes)
 		}
 		for _, a := range d.Removed {
-			fmt.Fprintf(&b, "REMOVED  %s %q (%d bytes)\n", a.Kind, a.Path, a.Bytes)
+			fmt.Fprintf(&b, "REMOVED  %s %q (package %q, %d bytes)\n", a.Kind, a.Path, a.Package, a.Bytes)
 		}
 		for _, c := range d.Changed {
-			fmt.Fprintf(&b, "CHANGED  %s %q (%d -> %d bytes)\n", c.After.Kind, c.After.Path, c.Before.Bytes, c.After.Bytes)
+			fmt.Fprintf(&b, "CHANGED  %s %q (package %q, ", c.After.Kind, c.After.Path, c.After.Package)
+			if c.Before.Bytes == c.After.Bytes {
+				old, next := c.Before.SHA256, c.After.SHA256
+				n := 12
+				for n < len(old) && old[:n] == next[:n] {
+					n++
+				}
+				fmt.Fprintf(&b, "%d bytes, SHA256 %.*s -> %.*s)\n", c.After.Bytes, n, old, n, next)
+			} else {
+				fmt.Fprintf(&b, "%d -> %d bytes)\n", c.Before.Bytes, c.After.Bytes)
+			}
 		}
 		fmt.Fprintf(&b, "%d added, %d removed, %d changed; %d -> %d bytes.\n", len(d.Added), len(d.Removed), len(d.Changed), d.BeforeBytes, d.AfterBytes)
 	}

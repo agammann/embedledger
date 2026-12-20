@@ -83,10 +83,23 @@ func TestSavePreservesBaselineAndRoundTrips(t *testing.T) {
 	}
 }
 
+func TestPackageChangeInTextDiff(t *testing.T) {
+	before, after := validManifest(), validManifest()
+	after.Assets[0].Package = "example.com/b"
+	var out bytes.Buffer
+	if err := printDiff(&out, compare(before, after)); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), `ADDED    production "assets/a.txt" (package "example.com/b", 3 bytes)`) ||
+		!strings.Contains(out.String(), `REMOVED  production "assets/a.txt" (package "example.com/a", 3 bytes)`) {
+		t.Fatal(out.String())
+	}
+}
+
 func TestDeterministicDiffAndOutput(t *testing.T) {
 	before := validManifest()
 	after := validManifest()
-	after.Assets[0].SHA256 = strings.Repeat("b", 64)
+	after.Assets[0].SHA256 = strings.Repeat("a", 12) + strings.Repeat("b", 52)
 	d := compare(before, after)
 	if d.OK || len(d.Changed) != 1 {
 		t.Fatal(d)
@@ -95,7 +108,7 @@ func TestDeterministicDiffAndOutput(t *testing.T) {
 	if err := printDiff(&out, d); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "CHANGED") {
+	if !strings.Contains(out.String(), `CHANGED  production "assets/a.txt" (package "example.com/a", 3 bytes, SHA256 aaaaaaaaaaaaa -> aaaaaaaaaaaab)`) {
 		t.Fatal(out.String())
 	}
 	for _, args := range [][]string{nil, {"help"}, {"version"}, {"scan", "--help"}} {

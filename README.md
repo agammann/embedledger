@@ -114,9 +114,11 @@ The asset scan itself does not require Git metadata.
 Create `examples/site/assets/note.txt` with a text editor and save the text `hello` without a trailing newline. Run the check again. It exits with `1` and prints:
 
 ```text
-ADDED    production "examples/site/assets/note.txt" (5 bytes)
+ADDED    production "examples/site/assets/note.txt" (package "github.com/agammann/embedledger/examples/site", 5 bytes)
 1 added, 0 removed, 0 changed; 112 -> 117 bytes.
 ```
+
+The text diff names the embedding package on every asset line. For same-size changes it shows the old and new SHA256 prefixes, starting at 12 characters and extending until they differ. JSON retains the full hashes.
 
 If your editor adds a newline, the byte counts will be larger. Delete only the `note.txt` file you just created and rerun the check; the original baseline matches again. There is no need to overwrite the example baseline.
 
