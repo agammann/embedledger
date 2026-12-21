@@ -23,11 +23,11 @@ Go 1.27 or newer must remain on PATH even when using a prebuilt executable. Nati
 Install the pinned source release:
 
 ```sh
-go install github.com/agammann/embedledger@v1.0.2
+go install github.com/agammann/embedledger@v1.0.3
 embedledger version
 ```
 
-The version output is `embedledger 1.0.2`. Alternatively, replace your previous executable with the verified native package for your OS and architecture. The original 1.0.0 release established this compatibility contract; the 1.0.1 documentation and packaging patch keeps its commands and schema unchanged.
+The version output is `embedledger 1.0.3`. Alternatively, replace your previous executable with the verified native package for your OS and architecture. The original 1.0.0 release established this compatibility contract; the 1.0.1 documentation and packaging patch keeps its commands and schema unchanged.
 
 Keep your reviewed `embedledger.json` and run `check` with the same options you used in 0.1.1:
 
@@ -44,8 +44,8 @@ Each ZIP has a matching `.zip.sha256` file. Compare its hash with the ZIP before
 On Windows PowerShell:
 
 ```powershell
-Get-FileHash .\embedledger_1.0.2_windows_amd64.zip -Algorithm SHA256
-Get-Content .\embedledger_1.0.2_windows_amd64.zip.sha256
+Get-FileHash .\embedledger_1.0.3_windows_amd64.zip -Algorithm SHA256
+Get-Content .\embedledger_1.0.3_windows_amd64.zip.sha256
 ```
 
 On Linux, run `sha256sum -c` with the checksum filename. On macOS, run `shasum -a 256 -c` with it. Use the package matching your architecture.

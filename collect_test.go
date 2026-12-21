@@ -185,6 +185,8 @@ func TestCLIWorkflow(t *testing.T) {
 		}
 		return out.String() + stderr.String()
 	}
+	call("snapshot", 2, "--goos=")
+	call("snapshot", 2, "--goarch=")
 	call("snapshot", 0)
 	baseline, err := os.ReadFile(filepath.Join(dir, "embedledger.json"))
 	if err != nil {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Name the embedding package on each text diff line. For same-size changes, show the old and new SHA256 prefixes, extending them beyond 12 characters when needed to distinguish them.
+- Reject empty `--goos` or `--goarch` values before saving an unusable baseline. Existing schema-1 baselines and JSON output remain compatible.
+
 ## 1.0.2
 
 - Scan embedded assets without requiring usable Git metadata, including in source archives extracted inside incomplete checkouts.

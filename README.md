@@ -16,18 +16,18 @@ One Go CLI, standard library only. No account or service required.
 
 ## Install
 
-Install [Go 1.27 or newer](https://go.dev/doc/install), then check that `go version` works in your terminal. Use a current patch release; this version is verified with Go 1.27.4. Go must remain on PATH because EmbedLedger uses its resolver when scanning your project.
+Install [Go 1.27 or newer](https://go.dev/doc/install), then check that `go version` works in your terminal. Use a current patch release. CI uses Go 1.27.4. Go must remain on PATH because EmbedLedger uses its resolver when scanning your project.
 
 ```sh
-go install github.com/agammann/embedledger@v1.0.2
+go install github.com/agammann/embedledger@v1.0.3
 embedledger version
 ```
 
-Expected output: `embedledger 1.0.2`.
+Expected output: `embedledger 1.0.3`.
 
 If your terminal cannot find `embedledger`, follow the [PATH setup instructions](docs/troubleshooting.md#command-not-found). Prebuilt native ZIP packages are also available from the release page. Download the package matching your OS and architecture, verify its SHA256 checksum, and unpack it. Each package includes the CLI, MIT license, documentation, and the checked example. Go 1.27 or newer must remain on PATH when using either installation method.
 
-See the [1.0.2 release](https://github.com/agammann/embedledger/releases/tag/v1.0.2) and [changelog](CHANGELOG.md). Use `@latest` instead of `@v1.0.2` when you want the newest tagged version.
+See the [1.0.3 release](https://github.com/agammann/embedledger/releases/tag/v1.0.3) and [changelog](CHANGELOG.md). Use `@latest` instead of `@v1.0.3` when you want the newest tagged version.
 
 ### Start from a native ZIP
 
@@ -162,7 +162,7 @@ go vet ./...
 go test -race ./...
 ```
 
-The race detector needs a supported platform and C compiler. [Repository CI](https://github.com/agammann/embedledger/blob/v1.0.2/.github/workflows/ci.yml) runs the real resolver and CLI tests on Windows, Linux, and macOS, plus the Linux race detector.
+The race detector needs a supported platform and C compiler. [Repository CI](https://github.com/agammann/embedledger/blob/v1.0.3/.github/workflows/ci.yml) runs the real resolver and CLI tests on Windows, Linux, and macOS, plus the Linux race detector.
 
 [Real project checks](docs/real-world-validation.md) · [Validation record](docs/validation.md) · [Research and related work](docs/research.md)
 

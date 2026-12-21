@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "1.0.2"
+const version = "1.0.3"
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
@@ -57,6 +57,10 @@ Exit codes: 0 success, 1 inventory drift, 2 invalid input or incomplete scan.`)
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
+		return 2
+	}
+	if opt.GOOS == "" || opt.GOARCH == "" {
+		fmt.Fprintln(errOut, "--goos and --goarch must not be empty")
 		return 2
 	}
 	if *force && command != "snapshot" {
