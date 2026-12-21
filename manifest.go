@@ -54,10 +54,11 @@ func readManifest(path string) (manifest, error) {
 		if err != nil || len(hash) != 32 || a.SHA256 != strings.ToLower(a.SHA256) || a.Bytes < 0 || a.Bytes > 1<<50 || a.Package == "" || strings.ContainsRune(a.Package, 0) || !fs.ValidPath(a.Path) || a.Path == "." || strings.ContainsAny(a.Path, "\\\x00") || (a.Kind != "production" && a.Kind != "test" && a.Kind != "external_test") {
 			return m, errors.New("invalid asset record in baseline")
 		}
-		if seen[assetKey(a)] {
+		key := assetKey(a)
+		if seen[key] {
 			return m, errors.New("duplicate asset record in baseline")
 		}
-		seen[assetKey(a)] = true
+		seen[key] = true
 		if a.Bytes > (1<<50)-total {
 			return m, errors.New("baseline total exceeds supported limit")
 		}
@@ -161,21 +162,21 @@ func compare(before, after manifest) difference {
 		old[assetKey(a)] = a
 	}
 	for _, a := range after.Assets {
-		b, found := old[assetKey(a)]
+		key := assetKey(a)
+		b, found := old[key]
 		if !found {
 			d.Added = append(d.Added, a)
 		} else if a.Bytes != b.Bytes || a.SHA256 != b.SHA256 {
 			d.Changed = append(d.Changed, change{b, a})
 		}
-		delete(old, assetKey(a))
+		delete(old, key)
 	}
 	for _, a := range old {
 		d.Removed = append(d.Removed, a)
 	}
-	sortAssets := func(a, b asset) int { return strings.Compare(assetKey(a), assetKey(b)) }
-	slices.SortFunc(d.Added, sortAssets)
-	slices.SortFunc(d.Removed, sortAssets)
-	slices.SortFunc(d.Changed, func(a, b change) int { return sortAssets(a.After, b.After) })
+	slices.SortFunc(d.Added, compareAssets)
+	slices.SortFunc(d.Removed, compareAssets)
+	slices.SortFunc(d.Changed, func(a, b change) int { return compareAssets(a.After, b.After) })
 	d.OK = len(d.Added)+len(d.Removed)+len(d.Changed) == 0
 	return d
 }

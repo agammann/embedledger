@@ -132,7 +132,7 @@ footer span { margin-right:auto }
 <footer>
   <span>In-memory UTF-8 text only. No file access or Go resolution.</span>
   <a id="fixture">Test fixture</a>
-  <a href="https://github.com/agammann/embedledger/blob/2d12a3d60aabece3764694e61baafc4f3ce53b22/manifest.go#L157-L221">Diff source</a>
+  <a href="https://github.com/agammann/embedledger/blob/2d12a3d60aabece3764694e61baafc4f3ce53b22/manifest.go#L157-L181">Diff source</a>
 </footer>
 <script>
 const byId = id => document.getElementById(id);
@@ -145,7 +145,7 @@ const samples = [
     files:[["assets/a.txt","one","two"]]
   },
   {
-    pkg:"example.com/fixture", link:"collect_test.go#L176-L205",
+    pkg:"example.com/fixture", link:"collect_test.go#L177-L207",
     description:"The CLI test capitalizes alpha, adds new.txt and removes b.txt. Toggle Include to change either manifest.",
     files:[["assets/a.txt","alpha","ALPHA"], ["assets/nested/b.txt","beta",null], ["assets/new.txt",null,"new"]]
   },

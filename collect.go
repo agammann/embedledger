@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -96,8 +97,9 @@ func controlledEnv(opt options) []string {
 		"GOFLAGS": "", "GOWORK": "off", "GOTOOLCHAIN": "local",
 		"GOPROXY": "off", "GOSUMDB": "off", "GO111MODULE": "on",
 	}
-	env := make([]string, 0, len(os.Environ())+len(overrides))
-	for _, s := range os.Environ() {
+	inherited := os.Environ()
+	env := make([]string, 0, len(inherited)+len(overrides))
+	for _, s := range inherited {
 		key, _, _ := strings.Cut(s, "=")
 		if _, replace := overrides[strings.ToUpper(key)]; !replace {
 			env = append(env, s)
@@ -202,18 +204,16 @@ func collect(ctx context.Context, opt options) (manifest, error) {
 		if err != nil || !filepath.IsLocal(dir) {
 			return m, fmt.Errorf("package %q is outside the selected module", pkg.ImportPath)
 		}
-		groups := []struct {
+		type assetGroup struct {
 			kind  string
 			names []string
-		}{{"production", pkg.EmbedFiles}}
+		}
+		groups := []assetGroup{{"production", pkg.EmbedFiles}}
 		if opt.Tests {
-			groups = append(groups, struct {
-				kind  string
-				names []string
-			}{"test", pkg.TestEmbedFiles}, struct {
-				kind  string
-				names []string
-			}{"external_test", pkg.XTestEmbedFiles})
+			groups = append(groups,
+				assetGroup{"test", pkg.TestEmbedFiles},
+				assetGroup{"external_test", pkg.XTestEmbedFiles},
+			)
 		}
 		for _, group := range groups {
 			for _, name := range group.names {
@@ -222,10 +222,11 @@ func collect(ctx context.Context, opt options) (manifest, error) {
 				}
 				rel := filepath.ToSlash(filepath.Join(dir, filepath.FromSlash(name)))
 				a := asset{Package: pkg.ImportPath, Kind: group.kind, Path: rel}
-				if seen[assetKey(a)] {
+				key := assetKey(a)
+				if seen[key] {
 					continue
 				}
-				seen[assetKey(a)] = true
+				seen[key] = true
 				if len(seen) > maxAssets {
 					return m, errors.New("asset count exceeds 100000")
 				}
@@ -244,7 +245,7 @@ func collect(ctx context.Context, opt options) (manifest, error) {
 	if count == 0 {
 		return m, errors.New("no packages matched; refusing to report a successful empty scan")
 	}
-	slices.SortFunc(m.Assets, func(a, b asset) int { return strings.Compare(assetKey(a), assetKey(b)) })
+	slices.SortFunc(m.Assets, compareAssets)
 	return m, nil
 }
 
@@ -295,6 +296,15 @@ func hashAsset(ctx context.Context, root *os.Root, path string, remaining int64)
 }
 
 func assetKey(a asset) string { return a.Package + "\x00" + a.Kind + "\x00" + a.Path }
+
+func compareAssets(a, b asset) int {
+	return cmp.Or(
+		strings.Compare(a.Package, b.Package),
+		strings.Compare(a.Kind, b.Kind),
+		strings.Compare(a.Path, b.Path),
+	)
+}
+
 func sameScope(a, b scope) bool {
 	return a.GOOS == b.GOOS && a.GOARCH == b.GOARCH && a.CGO == b.CGO && a.Tests == b.Tests && slices.Equal(a.Tags, b.Tags) && slices.Equal(a.Patterns, b.Patterns)
 }
