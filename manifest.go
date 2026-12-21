@@ -37,14 +37,42 @@ func readManifest(path string) (manifest, error) {
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
-	if err = dec.Decode(&m); err != nil {
+	// Distinguish required zero values from absent or null JSON fields.
+	var input struct {
+		manifest
+		Scope struct {
+			scope
+			Tests *bool `json:"tests"`
+		} `json:"scope"`
+		Assets []struct {
+			asset
+			Bytes *int64 `json:"bytes"`
+		} `json:"assets"`
+		TotalBytes *int64 `json:"total_bytes"`
+	}
+	if err = dec.Decode(&input); err != nil {
 		return m, fmt.Errorf("invalid baseline: %w", err)
+	}
+	if input.Scope.Tests == nil || input.Scope.Tags == nil || input.TotalBytes == nil || input.Assets == nil || len(input.Assets) > maxAssets {
+		return m, errors.New("unsupported or incomplete baseline; expected schema 1")
+	}
+	m = input.manifest
+	m.Scope = input.Scope.scope
+	m.Scope.Tests = *input.Scope.Tests
+	m.TotalBytes = *input.TotalBytes
+	m.Assets = make([]asset, len(input.Assets))
+	for i, item := range input.Assets {
+		if item.Bytes == nil {
+			return m, errors.New("missing asset bytes in baseline")
+		}
+		m.Assets[i] = item.asset
+		m.Assets[i].Bytes = *item.Bytes
 	}
 	var extra any
 	if err = dec.Decode(&extra); !errors.Is(err, io.EOF) {
 		return m, errors.New("baseline contains trailing JSON or invalid data")
 	}
-	if m.Schema != 1 || m.GoVersion == "" || m.Scope.GOOS == "" || m.Scope.GOARCH == "" || (m.Scope.CGO != "0" && m.Scope.CGO != "1") || len(m.Scope.Patterns) == 0 || m.Assets == nil || len(m.Assets) > maxAssets {
+	if m.Schema != 1 || m.GoVersion == "" || m.Scope.GOOS == "" || m.Scope.GOARCH == "" || (m.Scope.CGO != "0" && m.Scope.CGO != "1") || len(m.Scope.Patterns) == 0 {
 		return m, errors.New("unsupported or incomplete baseline; expected schema 1")
 	}
 	seen := map[string]bool{}

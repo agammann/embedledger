@@ -13,6 +13,24 @@ func validManifest() manifest {
 	return manifest{Schema: 1, GoVersion: "go1.25.0", Scope: scope{GOOS: "linux", GOARCH: "amd64", CGO: "0", Patterns: []string{"./..."}, Tags: []string{}}, Assets: []asset{{Package: "example.com/a", Kind: "production", Path: "assets/a.txt", Bytes: 3, SHA256: strings.Repeat("a", 64)}}, TotalBytes: 3}
 }
 
+func TestMissingBaselineFields(t *testing.T) {
+	m := validManifest()
+	m.Assets[0].Bytes, m.TotalBytes = 0, 0
+	data, err := json.Marshal(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{`"tests":false,`, `"tags":[],`, `"bytes":0,`, `,"total_bytes":0`} {
+		path := filepath.Join(t.TempDir(), "baseline.json")
+		if err := os.WriteFile(path, bytes.Replace(data, []byte(field), nil, 1), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := readManifest(path); err == nil {
+			t.Errorf("accepted baseline without %s", field)
+		}
+	}
+}
+
 func TestManifestValidation(t *testing.T) {
 	for _, tc := range []struct {
 		name string
