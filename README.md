@@ -6,6 +6,8 @@
 
 EmbedLedger records embedded file paths, sizes, and SHA256 hashes in a JSON baseline. It reports added, removed, and changed assets so you can review what your Go application includes before building it.
 
+`assets/a.txt` was **3 bytes** yesterday and is **3 bytes** today. [Why does EmbedLedger flag it as `CHANGED`?](manifest_test.go#L99-L113) Its contents changed. The report points to the first difference between the two SHA-256 hashes.
+
 One Go CLI, standard library only. No account or service required.
 
 [Install](#install) · [Quick start](#quick-start) · [Example](#try-the-example) · [CI setup](docs/github-actions.md) · [Command reference](docs/reference.md) · [Troubleshooting](docs/troubleshooting.md)
