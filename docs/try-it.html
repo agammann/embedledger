@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Embedded file diff · EmbedLedger</title>
+<style>
+* { box-sizing:border-box }
+:root { --blue:#1749b5; --rule:#cbd6e3; --muted:#4b6075; --mono:ui-monospace,Consolas,"Liberation Mono",monospace }
+body { margin:0; color:#132d43; font:16px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums; background:#fbfcfe }
+header,main,footer { margin:auto; width:min(980px,92%) }
+header,.row,.brand,nav,.meta,.top,.file { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header { padding:22px 0; border-bottom:1px solid var(--rule) }
+.brand { font-weight:750; letter-spacing:-1px; font-size:23px; gap:10px }
+a,button,summary { color:var(--blue); font:600 15px system-ui,sans-serif; text-underline-offset:4px; cursor:pointer }
+header a { color:inherit }
+button { padding:11px 17px; border:1px solid #a8bad0; border-radius:5px; background:white }
+button:hover,summary:hover { background:#edf4ff }
+:focus-visible { outline:3px solid #ca5900; outline-offset:3px }
+.top { margin:36px 0 18px; flex-wrap:wrap }
+h1 { font-size:clamp(30px,4vw,46px); letter-spacing:-.05em; line-height:1.15; margin:0 }
+nav { gap:0; flex-wrap:wrap }
+nav button { border-radius:0; padding:10px 13px; margin-left:-1px }
+nav button:first-child { border-radius:5px 0 0 5px }
+nav button:last-child { border-radius:0 5px 5px 0 }
+button[aria-pressed=true] { background:var(--blue); color:white; border-color:var(--blue) }
+button:focus-visible { z-index:1 }
+p { margin:0 }
+#description { margin-bottom:19px; color:var(--muted) }
+#report { background:#102e51; color:white; border-radius:8px 8px 0 0; padding:21px 26px }
+#report .row { flex-wrap:wrap }
+#details { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); overflow-wrap:anywhere }
+#summary { font:600 22px/1.4 var(--mono); letter-spacing:-.04em }
+#counts { color:#c9dcff; font:16px/1.55 var(--mono); margin-top:5px }
+#exit { font:600 15px var(--mono); background:#dceaff; color:#102e51; border-radius:4px; padding:6px 10px }
+#editor { border:1px solid var(--rule); background:white }
+.file { padding:11px 26px; background:#eff4fa; flex-wrap:wrap; gap:6px; border-block:1px solid var(--rule) }
+code { font:16px var(--mono); overflow-wrap:anywhere }
+.file code { font-weight:bold }
+.flag { font:700 14px var(--mono); letter-spacing:.05em; color:var(--blue) }
+.flag[data-kind=removed] { color:#a43818 }
+.flag[data-kind=added] { color:#096849 }
+.flag[data-kind=same] { color:var(--muted) }
+.split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.cell { padding:18px 26px 20px }
+.cell + .cell { border-left:1px solid var(--rule) }
+label { display:flex; gap:6px; align-items:center; font-size:14px; cursor:pointer }
+input { accent-color:var(--blue); width:17px; height:17px; margin:0 }
+textarea { font:18px/1.4 var(--mono); width:100%; display:block; border:1px solid #90a6c0; border-radius:5px; background:#fbfdff; color:#102e51; padding:10px 12px; resize:vertical; margin:10px 0; min-height:49px }
+textarea:disabled { opacity:.55; background:#edf0f5 }
+.meta { color:var(--muted); font:15px var(--mono); flex-wrap:wrap; gap:3px }
+.digest { color:#193fa1; overflow-wrap:anywhere }
+mark { color:white; background:#194aba; padding:1px 0 }
+.strip { display:flex; height:28px; gap:2px; margin:14px 0 10px }
+.strip i { flex:1; background:var(--blue) }
+.absent { color:var(--muted); font-size:15px; padding-top:12px }
+details { margin-top:10px }
+summary { font:14px/1.7 var(--mono); overflow-wrap:anywhere }
+details code { display:block; margin-top:5px; font-size:14px }
+.note,footer { font-size:16px; color:var(--muted); margin-top:16px }
+.note span { display:block; margin-top:7px; overflow-wrap:anywhere }
+footer { display:flex; flex-wrap:wrap; gap:12px 21px; padding:18px 0 34px; border-top:1px solid var(--rule) }
+footer span { margin-right:auto }
+@media(max-width:830px) {
+  .top { display:grid; grid-template-columns:1fr auto }
+  nav { grid-row:2; grid-column:1/-1; flex-wrap:nowrap }
+  #reset { grid-column:2; grid-row:1 }
+  .note { line-height:1.4 }
+  footer { font-size:14px }
+  header { padding:12px 0 }
+  .brand { font-size:21px }
+  .top { margin:24px 0 14px; gap:15px }
+  #report { padding:14px 12px; position:relative }
+  #report .row { display:block }
+  #exit { position:absolute; right:12px; bottom:12px }
+  #summary { font-size:17px }
+  #counts { font-size:14px; padding-right:65px; text-wrap:balance }
+  textarea[rows="5"] { min-height:16em }
+  #exit { font-size:14px; padding:4px 6px }
+  .file { padding:10px 12px }
+  .file code { font-size:14px }
+  .cell { padding:12px 10px 15px }
+  .cell .row { flex-wrap:wrap; gap:4px }
+  .cell b { font-size:15px }
+  textarea { font-size:16px; padding:8px }
+  nav { flex:1 }
+  nav button { flex:auto; padding:10px 6px; font-size:14px }
+  #reset { padding:9px 12px }
+  .strip { gap:1px; height:22px }
+  .meta { font-size:14px }
+  details code { font-size:14px }
+  #description { margin-bottom:14px }
+  .row { gap:6px }
+}
+@media(max-width:370px) {
+  h1 { font-size:24px }
+  #summary { font-size:15px }
+  .file code { overflow-wrap:anywhere }
+  #exit { position:static; display:inline-block; margin-top:3px }
+  #counts { padding:0 }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#1749b5" stroke-width="2.6" aria-hidden="true">
+      <path d="M2 10L17 2l15 8-15 8z" fill="#1749b5"/>
+      <path d="M2 17l15 8 15-8M2 24l15 8 15-8"/>
+    </svg>EmbedLedger
+  </div>
+  <a href="https://github.com/agammann/embedledger">GitHub</a>
+</header>
+<main>
+  <div class="top">
+    <h1>Embedded file diff</h1>
+    <nav aria-label="Load example">
+      <button>3-byte edit</button><button>CLI test</button><button>Site example</button>
+    </nav>
+    <button id="reset">Reset</button>
+  </div>
+  <p id="description"></p>
+  <div id="report" aria-live="polite" aria-atomic="true">
+    <div class="row"><strong id="summary"></strong><span id="exit"></span></div>
+    <p id="counts"></p><span id="details"></span>
+  </div>
+  <div id="editor"></div>
+  <p class="note">Each bar represents one SHA-256 digit. For same-size edits, the highlight marks the first difference. Open a prefix for the full hash.
+    <span id="scope"></span>
+  </p>
+</main>
+<footer>
+  <span>In-memory UTF-8 text only. No file access or Go resolution.</span>
+  <a id="fixture">Test fixture</a>
+  <a href="https://github.com/agammann/embedledger/blob/2d12a3d60aabece3764694e61baafc4f3ce53b22/manifest.go#L157-L221">Diff source</a>
+</footer>
+<script>
+const byId = id => document.getElementById(id);
+const encoder = new TextEncoder();
+const page = '<!doctype html>\n<html lang="en"><title>EmbedLedger example</title><h1>Hello from an embedded asset.</h1></html>\n';
+const samples = [
+  {
+    pkg:"example.com/a", link:"manifest_test.go#L99-L113",
+    description:"Edit either side to compare SHA-256 hashes. The 3-byte test uses sample text here.",
+    files:[["assets/a.txt","one","two"]]
+  },
+  {
+    pkg:"example.com/fixture", link:"collect_test.go#L176-L205",
+    description:"The CLI test capitalizes alpha, adds new.txt and removes b.txt. Toggle Include to change either manifest.",
+    files:[["assets/a.txt","alpha","ALPHA"], ["assets/nested/b.txt","beta",null], ["assets/new.txt",null,"new"]]
+  },
+  {
+    pkg:"github.com/agammann/embedledger/examples/site", link:"embedledger.json",
+    description:"The checked site contains a 112-byte page. Uncheck Include for the new note to restore the baseline.",
+    files:[["examples/site/assets/note.txt",null,"hello"], ["examples/site/assets/index.html",page,page]]
+  }
+];
+
+function node(tag, text = "", style = "") {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  el.className = style;
+  return el;
+}
+
+function editor(path, side, value, fallback, container) {
+  const cell = node("div", "", "cell");
+  const top = node("div", "", "row");
+  const label = node("label", "Include");
+  const check = node("input");
+  check.type = "checkbox";
+  check.checked = value !== null;
+  check.setAttribute("aria-label", "Include " + path + " in " + side);
+  label.prepend(check);
+  top.append(node("b", side), label);
+  const input = node("textarea");
+  input.rows = path.endsWith("html") ? 5 : 1;
+  input.spellcheck = false;
+  input.autocomplete = "off";
+  input.autocapitalize = "off";
+  input.setAttribute("autocorrect", "off");
+  input.maxLength = 4096;
+  input.setAttribute("aria-label", side + " content for " + path);
+  input.value = value ?? fallback;
+  input.disabled = !check.checked;
+  check.onchange = () => { input.disabled = !check.checked; refresh(); };
+  input.oninput = refresh;
+  const info = node("div");
+  cell.append(top, input, info);
+  container.append(cell);
+  return {check, input, info};
+}
+
+async function asset(cell) {
+  if (!cell.check.checked) return null;
+  const data = encoder.encode(cell.input.value);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
+  return {bytes:data.length, hash};
+}
+
+function show(cell, file, length, first) {
+  const info = cell.info;
+  if (!file) {
+    info.replaceChildren(node("p", "Absent from manifest", "absent"));
+    return;
+  }
+  const bar = node("div", "", "strip");
+  bar.setAttribute("aria-hidden","true");
+  for (const digit of file.hash) {
+    const slice = node("i");
+    slice.style.opacity = 0.11 + parseInt(digit,16) * 0.059;
+    bar.append(slice);
+  }
+  const meta = node("div", "", "meta");
+  meta.append(node("span", file.bytes + (file.bytes === 1 ? " byte" : " bytes")), node("span", "SHA-256"));
+  const details = node("details");
+  details.open = Boolean(info.querySelector("details[open]"));
+  const prefix = node("summary", "", "digest");
+  for (let i = 0; i < length; i++) {
+    prefix.append(i === first ? node("mark", file.hash[i]) : file.hash[i]);
+  }
+  details.append(prefix, node("code", file.hash));
+  info.replaceChildren(meta, bar, details);
+}
+
+// Fixed package and kind make each path a unique asset key for both sides.
+function compare(before, after) {
+  if (!before) return after ? "added" : "absent";
+  if (!after) return "removed";
+  return before.bytes !== after.bytes || before.hash !== after.hash ? "changed" : "same";
+}
+
+let rows, generation = 0;
+async function refresh() {
+  const id = ++generation;
+  try {
+    const pairs = await Promise.all(rows.map(row => Promise.all(row.cells.map(asset))));
+    if (id !== generation) return; // Discard stale digests after rapid edits.
+    const counts = {added:0, removed:0, changed:0, same:0, absent:0};
+    let oldBytes = 0, newBytes = 0;
+    const changes = [];
+    pairs.forEach(([before, after], i) => {
+      const {flag, cells, path} = rows[i];
+      const kind = compare(before, after);
+      flag.textContent = kind.toUpperCase();
+      flag.dataset.kind = kind;
+      counts[kind]++;
+      oldBytes += before?.bytes ?? 0;
+      newBytes += after?.bytes ?? 0;
+      let length = 12, first = -1;
+      if (kind === "changed" && before.bytes === after.bytes) {
+        first = [...before.hash].findIndex((d, j) => d !== after.hash[j]);
+        length = Math.max(12, first + 1);
+      }
+      if (["changed","added","removed"].includes(kind)) {
+        changes.push(path + " " + kind + (first >= 0 ? " at SHA-256 digit " + (first + 1) : ""));
+      }
+      show(cells[0], before, length, first);
+      show(cells[1], after, length, first);
+    });
+    const changed = changes.length > 0;
+    byId("summary").textContent = changed
+      ? counts.added + " added, " + counts.removed + " removed, " + counts.changed + " changed"
+      : "Embedded assets match the baseline";
+    byId("counts").textContent = oldBytes + " bytes before · " + newBytes + " bytes after";
+    byId("exit").textContent = changed ? "Exit 1" : "Exit 0";
+    byId("details").textContent = changes.join(". ") || "Match";
+  } catch {
+    if (id !== generation) return;
+    byId("summary").textContent = "SHA-256 unavailable";
+    byId("counts").textContent = "Open locally or over HTTPS in a browser with Web Crypto.";
+    byId("exit").textContent = "";
+    byId("details").textContent = "";
+    for (const row of rows) {
+      row.flag.textContent = "UNCHECKED";
+      row.cells.forEach(cell => cell.info.replaceChildren());
+    }
+  }
+}
+
+function load(index) {
+  const sample = samples[index];
+  document.querySelectorAll("nav button").forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+  byId("description").textContent = sample.description;
+  byId("scope").textContent = "Production · linux/amd64 · " + sample.pkg;
+  byId("fixture").href = "https://github.com/agammann/embedledger/blob/2d12a3d60aabece3764694e61baafc4f3ce53b22/" + sample.link;
+  byId("fixture").textContent = index === 2 ? "Site baseline" : "Test fixture";
+  byId("editor").replaceChildren();
+  rows = sample.files.map(([path, before, after]) => {
+    const heading = node("div", "", "file");
+    const flag = node("span", "", "flag");
+    heading.append(node("code", path), flag);
+    const pair = node("div", "", "split");
+    const cells = [editor(path,"Baseline",before,after,pair), editor(path,"Current",after,before,pair)];
+    byId("editor").append(heading, pair);
+    return {path, cells, flag};
+  });
+  refresh();
+}
+document.querySelectorAll("nav button").forEach((button, i) => button.onclick = () => load(i));
+byId("reset").onclick = () => load(0);
+load(0);
+</script>
+</body>
+</html>
