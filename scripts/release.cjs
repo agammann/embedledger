@@ -105,7 +105,7 @@ module.exports = async ({ github, context, core }) => {
     })).data;
   } else {
     release = (await github.rest.repos.updateRelease({
-      owner, repo, release_id: release.id,
+      owner, repo, release_id: release.id, tag_name: tag,
       name: 'EmbedLedger ' + version, body, draft: true, prerelease: false
     })).data;
   }
@@ -159,13 +159,15 @@ module.exports = async ({ github, context, core }) => {
   }
   // Create the tag at the checked commit explicitly; target_commitish cannot move an existing tag.
   if (await requireCorrectTag() === null) {
-    await github.rest.git.createRef({ owner, repo, ref: 'refs/tags/' + tag, sha: context.sha });
-  }
-  if (await requireCorrectTag() !== context.sha) {
-    throw new Error('Release tag is missing before publication.');
+    const { object } = (await github.rest.git.createRef({
+      owner, repo, ref: 'refs/tags/' + tag, sha: context.sha
+    })).data;
+    if (object.type !== 'commit' || object.sha !== context.sha) {
+      throw new Error('Created release tag does not point to the expected commit.');
+    }
   }
   await github.rest.repos.updateRelease({
-    owner, repo, release_id: release.id, draft: false, make_latest: 'true'
+    owner, repo, release_id: release.id, tag_name: tag, draft: false, make_latest: 'true'
   });
   core.info('Published EmbedLedger ' + version + ' at ' + context.sha);
 };
