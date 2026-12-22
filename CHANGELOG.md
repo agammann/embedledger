@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+- Reject schema-1 baselines with missing or null `scope.tests`, `scope.tags`, asset `bytes` or `total_bytes`.
+- Continue to accept explicit `false`, empty tag lists and zero byte counts.
+
 ## 1.0.3
 
 - Name the embedding package on each text diff line. For same-size changes, show the old and new SHA256 prefixes, extending them beyond 12 characters when needed to distinguish them.
