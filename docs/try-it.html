@@ -124,6 +124,7 @@ footer span { margin-right:auto }
     <div class="row"><strong id="summary"></strong><span id="exit"></span></div>
     <p id="counts"></p><span id="details"></span>
   </div>
+  <div class="row"><label for="virtual-path">New virtual file path</label><input id="virtual-path" maxlength="160" placeholder="assets/new.txt" autocomplete="off"><button id="add-file">Add virtual file</button></div><p id="file-message" role="status"></p>
   <div id="editor"></div>
   <p class="note">Each bar represents one SHA-256 digit. For same-size edits, the highlight marks the first difference. Open a prefix for the full hash.
     <span id="scope"></span>
@@ -287,7 +288,12 @@ function load(index) {
   byId("fixture").href = "https://github.com/agammann/embedledger/blob/2d12a3d60aabece3764694e61baafc4f3ce53b22/" + sample.link;
   byId("fixture").textContent = index === 2 ? "Site baseline" : "Test fixture";
   byId("editor").replaceChildren();
-  rows = sample.files.map(([path, before, after]) => {
+  byId("virtual-path").value="";
+  byId("file-message").textContent="";
+  rows = sample.files.map(([path, before, after]) => makeRow(path,before,after));
+  refresh();
+}
+function makeRow(path,before,after) {
     const heading = node("div", "", "file");
     const flag = node("span", "", "flag");
     heading.append(node("code", path), flag);
@@ -295,9 +301,19 @@ function load(index) {
     const cells = [editor(path,"Baseline",before,after,pair), editor(path,"Current",after,before,pair)];
     byId("editor").append(heading, pair);
     return {path, cells, flag};
-  });
-  refresh();
 }
+byId("add-file").onclick=()=>{
+  const path=byId("virtual-path").value.trim();
+  if (!path || !/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/.test(path) ||
+      path.split("/").some(part=>part==="."||part==="..") || rows.some(row=>row.path===path)) {
+    byId("file-message").textContent="Enter a unique relative virtual path without dot segments."; return;
+  }
+  if (rows.length>=20) {byId("file-message").textContent="This demo allows up to 20 virtual files.";return;}
+  rows.push(makeRow(path,null,""));
+  byId("file-message").textContent="Added "+path+". Edit either side or toggle Include to remove it.";
+  byId("virtual-path").value="";
+  refresh();
+};
 document.querySelectorAll("nav button").forEach((button, i) => button.onclick = () => load(i));
 byId("reset").onclick = () => load(0);
 load(0);
