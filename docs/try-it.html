@@ -305,8 +305,11 @@ function makeRow(path,before,after) {
 byId("add-file").onclick=()=>{
   const path=byId("virtual-path").value.trim();
   if (!path || !/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/.test(path) ||
-      path.split("/").some(part=>part==="."||part==="..") || rows.some(row=>row.path===path)) {
-    byId("file-message").textContent="Enter a unique relative virtual path without dot segments."; return;
+      path.split("/").some(part=>part==="."||part==="..")) {
+    byId("file-message").textContent="Enter a valid relative virtual path without dot segments."; return;
+  }
+  if (rows.some(row=>row.path===path)) {
+    byId("file-message").textContent="That virtual path already exists: "+path+". Edit the existing file instead."; return;
   }
   if (rows.length>=20) {byId("file-message").textContent="This demo allows up to 20 virtual files.";return;}
   rows.push(makeRow(path,null,""));
