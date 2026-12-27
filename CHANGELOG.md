@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- Compare virtual files and see when two entries use the same path.
+
 ## 1.0.4
 
 - Reject schema-1 baselines with missing or null `scope.tests`, `scope.tags`, asset `bytes` or `total_bytes`.

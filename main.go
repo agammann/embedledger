@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "1.0.4"
+const version = "1.0.5"
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
